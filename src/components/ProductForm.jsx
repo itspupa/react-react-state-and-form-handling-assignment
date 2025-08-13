@@ -1,105 +1,70 @@
 import { useState } from "react";
 
 function ProductForm() {
-  const [formData, setFormData] = useState({
-    name: "",
-    image: "",
-    price: "",
-    description: "",
-    email: ""
-  });
+  const [name, setName] = useState("");
+  const [image, setImage] = useState("");
+  const [price, setPrice] = useState("");
+  const [description, setDescription] = useState("");
+  const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState({});
 
-  const [errors, setErrors] = useState({
-    name: "",
-    image: "",
-    price: "",
-    description: "",
-    email: ""
-  });
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ""
-      }));
-    }
-  };
-
-  const validateEmail = (email) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
-
-  const validateForm = () => {
-    const newErrors = {
-      name: "",
-      image: "",
-      price: "",
-      description: "",
-      email: ""
-    };
-
-    // Name validation
-    if (!formData.name.trim()) {
+  function validateForm() {
+    let newErrors = {};
+    if (!name) {
       newErrors.name = "Name is required.";
     }
-
-    // Image validation
-    if (!formData.image.trim()) {
-      newErrors.image = "Image is required.";
+    if (!image) {
+      newErrors.image = "Image URL is required.";
     }
-
-    // Price validation
-    if (!formData.price) {
+    if (!price) {
       newErrors.price = "Price is required.";
-    } else if (parseFloat(formData.price) < 0) {
+    } else if (price && price < 0) {
       newErrors.price = "Price cannot be less than 0.";
     }
-
-    // Description validation
-    if (!formData.description.trim()) {
+    if (!description) {
       newErrors.description = "Description is required.";
     }
-
-    // Email validation
-    if (!formData.email.trim()) {
-      newErrors.email = "Email is required.";
-    } else if (!validateEmail(formData.email)) {
+    if (!email) {
+      {
+        newErrors.email = "Email is required.";
+      }
+    } else if (!isValidEmail(email)) {
       newErrors.email = "Invalid email format.";
     }
-
     setErrors(newErrors);
-    return !Object.values(newErrors).some(error => error !== "");
-  };
+    return Object.keys(newErrors).length
+  }
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    
-    if (validateForm()) {
-      const productData = {
-        name: formData.name,
-        price: parseFloat(formData.price),
-        image: formData.image,
-        description: formData.description,
-        email: formData.email
-      };
-      
-      alert(JSON.stringify(productData, null, 2));
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (validateForm() !== 0) {
+      return;
     }
-  };
 
+    let newFormData = {
+      name: name,
+      image: image,
+      price: price,
+      description: description,
+      email: email,
+    };
+
+    alert(JSON.stringify(newFormData));
+
+    setName("");
+    setImage("");
+    setPrice("");
+    setDescription("");
+    setEmail("");
+    setErrors({});
+  }
   return (
     <form className="post-form" onSubmit={handleSubmit}>
       <h1>Create Product Form</h1>
-      
       <div className="input-container">
         <label>
           Name
@@ -108,13 +73,12 @@ function ProductForm() {
             name="name"
             type="text"
             placeholder="Enter name here"
-            value={formData.name}
-            onChange={handleInputChange}
+            onChange={(event) => setName(event.target.value)}
+            value={name}
           />
         </label>
-        {errors.name && <div className="error-message">{errors.name}</div>}
+        {errors.name && <p className="error-message">{errors.name}</p>}
       </div>
-
       <div className="input-container">
         <label>
           Image Url
@@ -123,13 +87,12 @@ function ProductForm() {
             name="image"
             type="text"
             placeholder="Enter image url here"
-            value={formData.image}
-            onChange={handleInputChange}
+            onChange={(event) => setImage(event.target.value)}
+            value={image}
           />
         </label>
-        {errors.image && <div className="error-message">{errors.image}</div>}
+        {errors.image && <p className="error-message">{errors.image}</p>}
       </div>
-
       <div className="input-container">
         <label>
           Price
@@ -138,13 +101,12 @@ function ProductForm() {
             name="price"
             type="number"
             placeholder="Enter price here"
-            value={formData.price}
-            onChange={handleInputChange}
+            onChange={(event) => setPrice(event.target.value)}
+            value={price}
           />
         </label>
-        {errors.price && <div className="error-message">{errors.price}</div>}
+        {errors.price && <p className="error-message">{errors.price}</p>}
       </div>
-
       <div className="input-container">
         <label>
           Description
@@ -152,30 +114,30 @@ function ProductForm() {
             id="description"
             name="description"
             placeholder="Enter description here"
-            value={formData.description}
-            onChange={handleInputChange}
+            onChange={(event) => setDescription(event.target.value)}
+            value={description}
             rows={4}
             cols={30}
           />
         </label>
-        {errors.description && <div className="error-message">{errors.description}</div>}
+        {errors.description && (
+          <p className="error-message">{errors.description}</p>
+        )}
       </div>
-
       <div className="input-container">
         <label>
           User's email
           <input
             id="email"
             name="email"
-            type="email"
+            type="text"
             placeholder="Enter your email here"
-            value={formData.email}
-            onChange={handleInputChange}
+            onChange={(event) => setEmail(event.target.value)}
+            value={email}
           />
         </label>
-        {errors.email && <div className="error-message">{errors.email}</div>}
+        {errors.email && <p className="error-message">{errors.email}</p>}
       </div>
-
       <div className="form-actions">
         <button type="submit">Create</button>
       </div>
