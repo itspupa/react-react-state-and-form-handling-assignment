@@ -157,3 +157,18 @@ button {
   outline: none;
   border: 5px solid var(--secondary-color);
 }
+
+
+.error-input {
+  background-color: var(--secondary-color);
+  border-radius: 30px;
+  padding: 10px;
+  margin: 5px;
+  width: fit-content;
+  color: white;
+  font-size: 30px;
+  outline: none;
+  text-align: center;
+  border: 5px solid var(--secondary-color);
+}
+
